@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Routine Rockets 🚀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --mint:       #e1f5ee; --mint-mid: #5dcaa5; --mint-dark: #0f6e56;
+    --peach:      #faece7; --peach-mid: #f0997b; --peach-dark: #993c1d;
+    --lilac:      #eeedfe; --lilac-mid: #7f77dd; --lilac-dark: #3c3489;
+    --sun:        #faeeda; --sun-mid: #ef9f27; --sun-dark: #854f0b;
+    --sky:        #e6f1fb; --sky-mid: #378add; --sky-dark: #185fa5;
+    --rose:       #fbeaf0; --rose-mid: #d4537e; --rose-dark: #722440;
+    --page:       #f7f5ff;
+    --card:       #ffffff;
+    --text:       #1a1a2e;
+    --muted:      #6b6b8a;
+    --border:     rgba(127,119,221,0.18);
+    --radius-sm:  10px;
+    --radius-md:  16px;
+    --radius-lg:  22px;
+    --shadow-sm:  0 2px 8px rgba(127,119,221,0.10);
+    --shadow-md:  0 4px 20px rgba(127,119,221,0.14);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--page);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    height: 60px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 200;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-logo {
+    font-family: 'Baloo 2', cursive;
+    font-size: 22px; font-weight: 800;
+    color: var(--lilac-dark);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo .rocket { font-size: 24px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 7px 18px; border-radius: 20px;
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+    border: 1.5px solid transparent; cursor: pointer;
+    color: var(--muted); background: transparent;
+    transition: all 0.18s;
+  }
+  .nav-tab.active { background: var(--lilac); color: var(--lilac-dark); border-color: var(--lilac-mid); }
+  .nav-tab:hover:not(.active) { background: var(--lilac); color: var(--lilac-dark); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .role-pill {
+    padding: 6px 16px; border-radius: 20px;
+    font-size: 13px; font-weight: 800;
+    border: 2px solid; cursor: pointer;
+    transition: all 0.2s; font-family: 'Nunito', sans-serif;
+  }
+  .role-pill.admin { background: var(--sun); color: var(--sun-dark); border-color: var(--sun-mid); }
+  .role-pill.kid   { background: var(--mint); color: var(--mint-dark); border-color: var(--mint-mid); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── PAGE HEADER ── */
+  .page-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .page-title { font-family: 'Baloo 2', cursive; font-size: 22px; font-weight: 800; color: var(--text); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 9px 20px; border-radius: 20px;
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+    border: 2px solid; cursor: pointer; transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--lilac-mid); color: #fff; border-color: var(--lilac-dark); }
+  .btn-primary:hover { background: var(--lilac-dark); }
+  .btn-mint   { background: var(--mint); color: var(--mint-dark); border-color: var(--mint-mid); }
+  .btn-peach  { background: var(--peach); color: var(--peach-dark); border-color: var(--peach-mid); }
+  .btn-sun    { background: var(--sun); color: var(--sun-dark); border-color: var(--sun-mid); }
+  .btn-danger { background: #fcebeb; color: #a32d2d; border-color: #e24b4a; }
+  .btn-sm { padding: 5px 14px; font-size: 12px; border-radius: 14px; }
+  .btn-xs { padding: 3px 10px; font-size: 11px; border-radius: 12px; }
+
+  /* ── ADMIN-GATED ── */
+  .admin-only { display: inline-flex; }
+  .admin-only.block-level { display: block; }
+  .admin-only.flex-level { display: flex; }
+  body.kid-mode .admin-only { display: none !important; }
+
+  /* ══════════════════════════════════
+     DASHBOARD — SIDE BY SIDE CHILDREN
+  ══════════════════════════════════ */
+  .dash-greeting { font-family:'Baloo 2',cursive; font-size:26px; font-weight:800; margin-bottom:4px; }
+  .dash-sub      { font-size:14px; color:var(--muted); margin-bottom:24px; }
+  .dash-cols     { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .dash-cols { grid-template-columns: 1fr; } }
+
+  .child-panel {
+    background: var(--card); border-radius: var(--radius-lg);
+    border: 2px solid var(--border); padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .child-panel-hdr {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .child-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0; font-weight: 800;
+  }
+  .child-panel-name { font-family:'Baloo 2',cursive; font-size:18px; font-weight:800; }
+  .child-panel-desc { font-size:12px; color:var(--muted); margin-top:1px; }
+
+  /* Inline routine in dash */
+  .dash-routine {
+    border: 1.5px solid var(--border); border-radius: var(--radius-md);
+    margin-bottom: 12px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .dash-routine:hover { border-color: var(--lilac-mid); }
+  .dash-routine-hdr {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; cursor: pointer;
+    background: var(--card);
+  }
+  .dash-routine-emoji { font-size: 26px; flex-shrink: 0; }
+  .dash-routine-info  { flex: 1; }
+  .dash-routine-name  { font-size: 14px; font-weight: 800; color: var(--text); }
+  .dash-routine-meta  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .dash-routine-prog  { display: flex; align-items: center; gap: 8px; }
+  .prog-bar { flex: 1; height: 8px; background: var(--lilac); border-radius: 8px; overflow: hidden; min-width: 60px; }
+  .prog-fill { height: 100%; background: var(--mint-mid); border-radius: 8px; transition: width 0.4s ease; }
+  .prog-pct  { font-size: 11px; font-weight: 800; color: var(--mint-dark); min-width: 30px; text-align: right; }
+  .expand-arrow { font-size: 12px; color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+  .expand-arrow.open { transform: rotate(180deg); }
+
+  /* Inline task list (expands) */
+  .dash-tasks {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease;
+    background: var(--page);
+    border-top: 0 solid var(--border);
+  }
+  .dash-tasks.open {
+    max-height: 600px;
+    border-top: 1px solid var(--border);
+  }
+  .dash-task-inner { padding: 10px 14px; display: flex; flex-direction: column; gap: 7px; }
+
+  .task-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border-radius: var(--radius-sm);
+    padding: 10px 12px; border: 1.5px solid var(--border);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .task-row:hover { border-color: var(--mint-mid); }
+  .task-row.done  { background: var(--mint); border-color: var(--mint-mid); }
+  .task-check {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; transition: all 0.2s;
+  }
+  .task-check.checked { background: var(--mint-mid); border-color: var(--mint-dark); color: #fff; }
+  .task-name-text { font-size: 13px; font-weight: 700; flex: 1; color: var(--text); }
+  .task-name-text.strikethrough { text-decoration: line-through; color: var(--mint-dark); }
+  .task-time-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 10px; background: var(--sun); color: var(--sun-dark); flex-shrink: 0;
+  }
+  .task-star { font-size: 18px; animation: pop 0.3s ease; }
+  @keyframes pop { 0%{transform:scale(0)} 60%{transform:scale(1.4)} 100%{transform:scale(1)} }
+
+  .dash-empty { text-align:center; padding:28px 12px; color:var(--muted); font-size:13px; }
+  .dash-empty-icon { font-size:36px; margin-bottom:8px; }
+
+  /* ══════════════════════════════════
+     ROUTINES PAGE
+  ══════════════════════════════════ */
+  .routines-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+  .routine-card {
+    background: var(--card); border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border); overflow: hidden;
+    box-shadow: var(--shadow-sm); transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .routine-card:hover { border-color: var(--lilac-mid); box-shadow: var(--shadow-md); }
+
+  .routine-card-hdr {
+    padding: 18px 18px 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .routine-card-emoji { font-size: 36px; flex-shrink: 0; line-height: 1; }
+  .routine-card-info  { flex: 1; }
+  .routine-card-name  { font-family:'Baloo 2',cursive; font-size:17px; font-weight:800; }
+  .routine-card-desc  { font-size:12px; color:var(--muted); margin-top:3px; }
+  .routine-card-meta  { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .meta-pill { padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; }
+  .pill-time   { background:var(--sky); color:var(--sky-dark); }
+  .pill-tasks  { background:var(--lilac); color:var(--lilac-dark); }
+  .pill-user   { background:var(--peach); color:var(--peach-dark); }
+
+  .routine-card-prog { padding: 0 18px 14px; }
+  .routine-card-actions {
+    padding: 12px 18px; border-top: 1px solid var(--border);
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+
+  /* Inline expand on routine card */
+  .routine-tasks-wrap {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease;
+    border-top: 0 solid var(--border);
+    background: var(--page);
+  }
+  .routine-tasks-wrap.open { max-height: 800px; border-top: 1px solid var(--border); }
+  .routine-tasks-inner { padding: 12px 18px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* ══════════════════════════════════
+     USERS PAGE
+  ══════════════════════════════════ */
+  .users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .user-card {
+    background: var(--card); border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border); padding: 20px;
+    box-shadow: var(--shadow-sm); transition: border-color 0.2s;
+  }
+  .user-card:hover { border-color: var(--lilac-mid); }
+  .user-card-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .user-avatar-lg {
+    width:54px; height:54px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px; flex-shrink:0;
+  }
+  .user-name { font-family:'Baloo 2',cursive; font-size:16px; font-weight:800; }
+  .user-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+  .user-role-tag {
+    display:inline-block; padding:3px 12px; border-radius:12px;
+    font-size:11px; font-weight:800; margin-top:6px;
+  }
+  .tag-admin { background:var(--sun); color:var(--sun-dark); }
+  .tag-kid   { background:var(--mint); color:var(--mint-dark); }
+  .user-card-footer { display:flex; gap:8px; margin-top:12px; }
+
+  /* ══════════════════════════════════
+     MODALS
+  ══════════════════════════════════ */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,26,46,0.45); z-index: 500;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: var(--radius-lg);
+    padding: 28px; width: 100%; max-width: 460px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow-md);
+    max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.22s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-title { font-family:'Baloo 2',cursive; font-size:20px; font-weight:800; margin-bottom:20px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block; font-size: 11px; font-weight: 800;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--page);
+    font-family: 'Nunito', sans-serif; font-size: 14px; color: var(--text);
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { outline: none; border-color: var(--lilac-mid); }
+
+  .emoji-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .emoji-opt {
+    width:40px; height:40px; border-radius:10px; font-size:22px;
+    border: 2px solid var(--border); background: var(--page);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:all 0.15s;
+  }
+  .emoji-opt.selected { border-color:var(--lilac-mid); background:var(--lilac); }
+
+  .color-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .color-opt {
+    width:32px; height:32px; border-radius:50%; cursor:pointer;
+    border: 3px solid transparent; transition:all 0.15s;
+  }
+  .color-opt.selected { border-color: var(--text); transform: scale(1.15); }
+
+  .task-builder { display:flex; flex-direction:column; gap:8px; }
+  .task-builder-row { display:flex; gap:8px; align-items:center; }
+  .task-builder-row .form-input { flex:1; }
+  .task-time-input { width:72px !important; flex:none !important; }
+
+  .modal-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; padding-top:16px; border-top:1px solid var(--border); }
+
+  /* ── TOASTS ── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--lilac-dark); color: #fff; padding: 12px 24px;
+    border-radius: 20px; font-size: 14px; font-weight: 700;
+    transition: transform 0.3s ease; z-index: 999; pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align:center; padding:48px 20px; color:var(--muted); }
+  .empty-icon { font-size:48px; margin-bottom:12px; }
+  .empty-text { font-size:15px; font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo"><span class="rocket">🚀</span> Routine Rockets</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')">Home</button>
+    <button class="nav-tab" onclick="showPage('routines')">Routines</button>
+    <button class="nav-tab admin-only" onclick="showPage('users')">Family</button>
+  </div>
+  <div class="nav-right">
+    <button id="role-btn" class="role-pill admin" onclick="toggleRole()">👑 Admin</button>
+  </div>
+</nav>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="page-dashboard" class="page active">
+  <p class="dash-greeting" id="dash-greeting">Good morning! ✨</p>
+  <p class="dash-sub" id="dash-sub">Here's how the rockets are doing today.</p>
+  <div class="dash-cols" id="dash-cols"></div>
+</div>
+
+<!-- ═══════════ ROUTINES ═══════════ -->
+<div id="page-routines" class="page">
+  <div class="page-hdr">
+    <div class="page-title">All Routines</div>
+    <button class="btn btn-primary admin-only" onclick="openRoutineModal()">＋ New Routine</button>
+  </div>
+  <div id="routines-grid" class="routines-grid"></div>
+</div>
+
+<!-- ═══════════ USERS ═══════════ -->
+<div id="page-users" class="page admin-only block-level">
+  <div class="page-hdr">
+    <div class="page-title">Family Members</div>
+    <button class="btn btn-primary" onclick="openUserModal()">＋ Add Member</button>
+  </div>
+  <div id="users-grid" class="users-grid"></div>
+</div>
+
+<!-- ═══════════ ROUTINE MODAL ═══════════ -->
+<div class="modal-overlay" id="routine-modal">
+  <div class="modal">
+    <div class="modal-title" id="routine-modal-title">New Routine</div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="r-name" placeholder="e.g. Get Ready for School"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="r-desc" placeholder="e.g. Morning routine before school"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Emoji</label>
+      <div class="emoji-grid" id="r-emoji-grid"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Approx time (minutes)</label>
+      <input class="form-input" id="r-time" type="number" placeholder="e.g. 45"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Assigned to</label>
+      <select class="form-input" id="r-user"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tasks (name + minutes each)</label>
+      <div class="task-builder" id="task-builder"></div>
+      <button class="btn btn-mint btn-sm" style="margin-top:10px" onclick="addTaskRow()">＋ Add Task</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-peach btn-sm" onclick="closeModal('routine-modal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveRoutine()">Save Routine</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ USER MODAL ═══════════ -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <div class="modal-title">Add Family Member</div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="u-name" placeholder="e.g. Lily"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="u-desc" placeholder="e.g. Loves painting"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <select class="form-input" id="u-role">
+        <option value="kid">Child</option>
+        <option value="admin">Admin (Parent)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Avatar Color</label>
+      <div class="color-grid" id="u-color-grid"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-peach btn-sm" onclick="closeModal('user-modal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveUser()">Save Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+const EMOJIS = ['🚀','🌟','🎒','🦷','🥣','👟','📚','🎨','🏊','💃','🎵','🌈','🚴','🧸','🍎','🎯','🦁','🐬','⚽','🎸','🧩','🛁','🌙','☀️'];
+const COLORS = [
+  {bg:'#eeedfe', fg:'#3c3489', label:'Purple'},
+  {bg:'#e1f5ee', fg:'#0f6e56', label:'Mint'},
+  {bg:'#faece7', fg:'#993c1d', label:'Peach'},
+  {bg:'#faeeda', fg:'#854f0b', label:'Sun'},
+  {bg:'#e6f1fb', fg:'#185fa5', label:'Sky'},
+  {bg:'#fbeaf0', fg:'#722440', label:'Rose'},
+  {bg:'#eaf3de', fg:'#3b6d11', label:'Green'},
+];
+
+const DEFAULT_STATE = {
+  role: 'admin',
+  users: [
+    {id:1, name:'Mum', desc:'Keeps the rockets on track', role:'admin', color:COLORS[0]},
+    {id:2, name:'Lily', desc:'Loves drawing & dancing 🎨', role:'kid', color:COLORS[2]},
+    {id:3, name:'Noah', desc:'Loves swimming & lego 🏊', role:'kid', color:COLORS[4]},
+  ],
+  routines: [
+    {
+      id:1, name:'Get Ready for School', desc:'Morning routine before school',
+      emoji:'🎒', approxTime:45, assignedTo:2, expanded: false,
+      tasks:[
+        {id:1, name:'Brush teeth',       approxTime:5,  status:'not_started'},
+        {id:2, name:'Get dressed',       approxTime:8,  status:'not_started'},
+        {id:3, name:'Eat breakfast',     approxTime:15, status:'not_started'},
+        {id:4, name:'Pack school bag',   approxTime:7,  status:'not_started'},
+        {id:5, name:'Put on shoes',      approxTime:5,  status:'not_started'},
+      ]
+    },
+    {
+      id:2, name:'Swimming Practice', desc:'Get ready for swim class',
+      emoji:'🏊', approxTime:30, assignedTo:3, expanded: false,
+      tasks:[
+        {id:1, name:'Find swim bag',      approxTime:5,  status:'not_started'},
+        {id:2, name:'Pack goggles & cap', approxTime:3,  status:'not_started'},
+        {id:3, name:'Drink water',        approxTime:2,  status:'not_started'},
+        {id:4, name:'Get changed',        approxTime:10, status:'not_started'},
+      ]
+    },
+    {
+      id:3, name:'Art Class Prep', desc:'Wednesday afternoon art',
+      emoji:'🎨', approxTime:20, assignedTo:2, expanded: false,
+      tasks:[
+        {id:1, name:'Collect art supplies', approxTime:5, status:'not_started'},
+        {id:2, name:'Put on smock',         approxTime:2, status:'not_started'},
+        {id:3, name:'Tidy desk first',      approxTime:5, status:'not_started'},
+      ]
+    },
+    {
+      id:4, name:'Bedtime Routine', desc:'Wind down before bed',
+      emoji:'🌙', approxTime:30, assignedTo:3, expanded: false,
+      tasks:[
+        {id:1, name:'Bath time',          approxTime:10, status:'not_started'},
+        {id:2, name:'Pyjamas on',         approxTime:3,  status:'not_started'},
+        {id:3, name:'Brush teeth',        approxTime:4,  status:'not_started'},
+        {id:4, name:'Story time',         approxTime:10, status:'not_started'},
+      ]
+    },
+  ],
+  nextRoutineId: 5,
+  nextUserId: 4,
+  selectedEmoji: '🚀',
+  selectedColor: COLORS[0],
+  editingRoutineId: null,
+  expandedRoutines: {},
+};
+
+let S = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('routineRockets');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState() {
+  try { localStorage.setItem('routineRockets', JSON.stringify(S)); } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════
+function getUser(id)    { return S.users.find(u => u.id === id); }
+function getKids()      { return S.users.filter(u => u.role === 'kid'); }
+function getRoutinesForUser(uid) { return S.routines.filter(r => r.assignedTo === uid); }
+function getProgress(r) {
+  const done = r.tasks.filter(t => t.status === 'done').length;
+  const total = r.tasks.length;
+  return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning! ☀️';
+  if (h < 17) return 'Good afternoon! 🌤️';
+  return 'Good evening! 🌙';
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// ═══════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const idx = {dashboard:0, routines:1, users:2};
+  if (tabs[idx[name]]) tabs[idx[name]].classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'routines')  renderRoutines();
+  if (name === 'users')     renderUsers();
+}
+
+function toggleRole() {
+  S.role = S.role === 'admin' ? 'kid' : 'admin';
+  saveState();
+  const btn = document.getElementById('role-btn');
+  if (S.role === 'admin') {
+    btn.textContent = '👑 Admin'; btn.className = 'role-pill admin';
+    document.body.classList.remove('kid-mode');
+  } else {
+    btn.textContent = '🧒 Kid View'; btn.className = 'role-pill kid';
+    document.body.classList.add('kid-mode');
+    // If on users page, redirect
+    if (document.getElementById('page-users').classList.contains('active')) {
+      showPage('dashboard');
+    }
+  }
+  renderDashboard(); renderRoutines();
+}
+
+// ═══════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard() {
+  document.getElementById('dash-greeting').textContent = greeting();
+  const kids = getKids();
+  const cols = document.getElementById('dash-cols');
+
+  if (kids.length === 0) {
+    cols.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <div class="empty-icon">👨‍👩‍👧‍👦</div>
+      <div class="empty-text">No children added yet. Go to Family to add members!</div>
+    </div>`;
+    return;
+  }
+
+  cols.innerHTML = kids.map(kid => childPanelHTML(kid)).join('');
+}
+
+function childPanelHTML(kid) {
+  const routines = getRoutinesForUser(kid.id);
+  const allDone  = routines.reduce((a,r) => a + r.tasks.filter(t=>t.status==='done').length, 0);
+  const allTotal = routines.reduce((a,r) => a + r.tasks.length, 0);
+  const overallPct = allTotal ? Math.round(allDone/allTotal*100) : 0;
+
+  const routineRows = routines.length === 0
+    ? `<div class="dash-empty"><div class="dash-empty-icon">📋</div>No routines yet!</div>`
+    : routines.map(r => dashRoutineHTML(r, kid.id)).join('');
+
+  return `<div class="child-panel">
+    <div class="child-panel-hdr">
+      <div class="child-avatar" style="background:${kid.color.bg};color:${kid.color.fg}">${kid.name.slice(0,1)}</div>
+      <div style="flex:1">
+        <div class="child-panel-name">${kid.name}</div>
+        <div class="child-panel-desc">${kid.desc}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;color:${kid.color.fg}">${overallPct}%</div>
+        <div style="font-size:11px;color:var(--muted)">${allDone}/${allTotal} tasks</div>
+      </div>
+    </div>
+    ${routineRows}
+  </div>`;
+}
+
+function dashRoutineHTML(r, kidId) {
+  const prog = getProgress(r);
+  const key  = `dash-${kidId}-${r.id}`;
+  const isOpen = !!S.expandedRoutines[key];
+
+  const taskRows = r.tasks.map(t => `
+    <div class="task-row ${t.status==='done'?'done':''}" onclick="toggleTask(${r.id},${t.id},'${key}')">
+      <div class="task-check ${t.status==='done'?'checked':''}">${t.status==='done'?'✓':''}</div>
+      <div class="task-name-text ${t.status==='done'?'strikethrough':''}">${t.name}</div>
+      <span class="task-time-badge">~${t.approxTime}m</span>
+      ${t.status==='done'?'<span class="task-star">⭐</span>':''}
+    </div>`).join('');
+
+  return `<div class="dash-routine" id="dr-${key}">
+    <div class="dash-routine-hdr" onclick="toggleExpand('${key}')">
+      <div class="dash-routine-emoji">${r.emoji}</div>
+      <div class="dash-routine-info">
+        <div class="dash-routine-name">${r.name}</div>
+        <div class="dash-routine-meta">${prog.done}/${prog.total} done · ~${r.approxTime} min</div>
+        <div class="dash-routine-prog" style="margin-top:6px">
+          <div class="prog-bar"><div class="prog-fill" style="width:${prog.pct}%"></div></div>
+          <span class="prog-pct">${prog.pct}%</span>
+        </div>
+      </div>
+      <div class="expand-arrow ${isOpen?'open'}">▼</div>
+    </div>
+    <div class="dash-tasks ${isOpen?'open'}" id="tasks-${key}">
+      <div class="dash-task-inner">${taskRows}</div>
+    </div>
+  </div>`;
+}
+
+function toggleExpand(key) {
+  S.expandedRoutines[key] = !S.expandedRoutines[key];
+  saveState();
+  // Update just the arrow and the tasks panel
+  const tasksEl = document.getElementById('tasks-' + key);
+  const arrowEl = document.querySelector(`#dr-${key} .expand-arrow`);
+  if (tasksEl) tasksEl.classList.toggle('open', S.expandedRoutines[key]);
+  if (arrowEl) arrowEl.classList.toggle('open', S.expandedRoutines[key]);
+}
+
+function toggleTask(routineId, taskId, expandKey) {
+  const r = S.routines.find(r => r.id === routineId);
+  if (!r) return;
+  const t = r.tasks.find(t => t.id === taskId);
+  if (!t) return;
+  const wasDone = t.status === 'done';
+  t.status = wasDone ? 'not_started' : 'done';
+  if (!wasDone) toast('Great job! ⭐');
+  saveState();
+  // Re-render the routine in the dashboard (partial re-render)
+  renderDashboard();
+  // Re-open if was open
+  if (S.expandedRoutines[expandKey]) {
+    S.expandedRoutines[expandKey] = true;
+    const tasksEl = document.getElementById('tasks-' + expandKey);
+    const arrowEl = document.querySelector(`#dr-${expandKey} .expand-arrow`);
+    if (tasksEl) tasksEl.classList.add('open');
+    if (arrowEl) arrowEl.classList.add('open');
+  }
+}
+
+// ═══════════════════════════════════════
+//  ROUTINES PAGE
+// ═══════════════════════════════════════
+function renderRoutines() {
+  const grid = document.getElementById('routines-grid');
+  if (S.routines.length === 0) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <div class="empty-icon">🚀</div>
+      <div class="empty-text">No routines yet. Create your first one!</div>
+    </div>`; return;
+  }
+  grid.innerHTML = S.routines.map(r => routineCardHTML(r)).join('');
+}
+
+function routineCardHTML(r) {
+  const user = getUser(r.assignedTo);
+  const prog = getProgress(r);
+  const key  = `page-${r.id}`;
+  const isOpen = !!S.expandedRoutines[key];
+
+  const taskRows = r.tasks.map(t => `
+    <div class="task-row ${t.status==='done'?'done':''}" onclick="toggleTaskPage(${r.id},${t.id})">
+      <div class="task-check ${t.status==='done'?'checked':''}">${t.status==='done'?'✓':''}</div>
+      <div class="task-name-text ${t.status==='done'?'strikethrough':''}">${t.name}</div>
+      <span class="task-time-badge">~${t.approxTime}m</span>
+      ${t.status==='done'?'<span class="task-star">⭐</span>':''}
+    </div>`).join('');
+
+  return `<div class="routine-card">
+    <div class="routine-card-hdr">
+      <div class="routine-card-emoji">${r.emoji}</div>
+      <div class="routine-card-info">
+        <div class="routine-card-name">${r.name}</div>
+        <div class="routine-card-desc">${r.desc}</div>
+        <div class="routine-card-meta">
+          <span class="meta-pill pill-time">⏱ ~${r.approxTime} min</span>
+          <span class="meta-pill pill-tasks">${prog.done}/${prog.total} tasks</span>
+          ${user ? `<span class="meta-pill pill-user" style="background:${user.color.bg};color:${user.color.fg}">${user.name}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="routine-card-prog">
+      <div class="prog-bar" style="height:10px">
+        <div class="prog-fill" style="width:${prog.pct}%"></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--mint-dark);text-align:right;margin-top:3px">${prog.pct}% complete</div>
+    </div>
+    <div class="routine-card-actions">
+      <button class="btn btn-mint btn-sm" onclick="toggleExpandPage('${key}')">
+        ${isOpen ? '▲ Hide Tasks' : '▼ View Tasks'}
+      </button>
+      <button class="btn btn-sun btn-sm admin-only" onclick="editRoutine(${r.id})">✏️ Edit</button>
+      <button class="btn btn-danger btn-sm admin-only" onclick="deleteRoutine(${r.id})">🗑</button>
+      <button class="btn btn-peach btn-sm admin-only" onclick="resetRoutine(${r.id})">↺ Reset</button>
+    </div>
+    <div class="routine-tasks-wrap ${isOpen?'open'}" id="rtasks-${key}">
+      <div class="routine-tasks-inner">${taskRows}</div>
+    </div>
+  </div>`;
+}
+
+function toggleExpandPage(key) {
+  S.expandedRoutines[key] = !S.expandedRoutines[key];
+  saveState();
+  renderRoutines();
+}
+
+function toggleTaskPage(routineId, taskId) {
+  const r = S.routines.find(r => r.id === routineId);
+  if (!r) return;
+  const t = r.tasks.find(t => t.id === taskId);
+  if (!t) return;
+  const wasDone = t.status === 'done';
+  t.status = wasDone ? 'not_started' : 'done';
+  if (!wasDone) toast('Task done! ⭐');
+  saveState();
+  const key = `page-${routineId}`;
+  // Preserve expanded state
+  renderRoutines();
+}
+
+function resetRoutine(id) {
+  const r = S.routines.find(r => r.id === id);
+  if (!r) return;
+  r.tasks.forEach(t => t.status = 'not_started');
+  saveState();
+  toast('Routine reset! 🔄');
+  renderRoutines(); renderDashboard();
+}
+
+function deleteRoutine(id) {
+  if (!confirm('Delete this routine?')) return;
+  S.routines = S.routines.filter(r => r.id !== id);
+  saveState();
+  toast('Routine deleted');
+  renderRoutines(); renderDashboard();
+}
+
+// ═══════════════════════════════════════
+//  ROUTINE MODAL
+// ═══════════════════════════════════════
+function openRoutineModal(editId) {
+  S.editingRoutineId = editId || null;
+  document.getElementById('routine-modal-title').textContent = editId ? 'Edit Routine' : 'New Routine';
+
+  // Emoji picker
+  S.selectedEmoji = editId ? S.routines.find(r=>r.id===editId)?.emoji || '🚀' : '🚀';
+  document.getElementById('r-emoji-grid').innerHTML = EMOJIS.map(e =>
+    `<div class="emoji-opt ${e===S.selectedEmoji?'selected':''}" onclick="selectEmoji('${e}')">${e}</div>`
+  ).join('');
+
+  // User select
+  const userSel = document.getElementById('r-user');
+  userSel.innerHTML = S.users.map(u =>
+    `<option value="${u.id}">${u.name} (${u.role === 'admin' ? 'Parent' : 'Child'})</option>`
+  ).join('');
+
+  if (editId) {
+    const r = S.routines.find(r=>r.id===editId);
+    document.getElementById('r-name').value  = r.name;
+    document.getElementById('r-desc').value  = r.desc;
+    document.getElementById('r-time').value  = r.approxTime;
+    userSel.value = r.assignedTo;
+    renderTaskBuilder(r.tasks.map(t => ({name:t.name, time:t.approxTime})));
+  } else {
+    document.getElementById('r-name').value = '';
+    document.getElementById('r-desc').value = '';
+    document.getElementById('r-time').value = '';
+    renderTaskBuilder([{name:'', time:''}]);
+  }
+  document.getElementById('routine-modal').classList.add('open');
+}
+
+function editRoutine(id) { openRoutineModal(id); }
+
+function selectEmoji(e) {
+  S.selectedEmoji = e;
+  document.querySelectorAll('.emoji-opt').forEach(el =>
+    el.classList.toggle('selected', el.textContent === e)
+  );
+}
+
+let taskRowCounter = 0;
+function renderTaskBuilder(tasks) {
+  taskRowCounter = tasks.length;
+  document.getElementById('task-builder').innerHTML = tasks.map((t, i) => taskRowHTML(i, t.name, t.time)).join('');
+}
+
+function taskRowHTML(i, name='', time='') {
+  return `<div class="task-builder-row" id="tbrow-${i}">
+    <input class="form-input" placeholder="Task name" value="${name}" id="tname-${i}"/>
+    <input class="form-input task-time-input" type="number" placeholder="min" value="${time}" id="ttime-${i}"/>
+    <button class="btn btn-danger btn-xs" onclick="document.getElementById('tbrow-${i}').remove()">✕</button>
+  </div>`;
+}
+
+function addTaskRow() {
+  const builder = document.getElementById('task-builder');
+  const div = document.createElement('div');
+  div.innerHTML = taskRowHTML(++taskRowCounter);
+  builder.appendChild(div.firstElementChild);
+}
+
+function saveRoutine() {
+  const name = document.getElementById('r-name').value.trim();
+  if (!name) { alert('Please enter a routine name'); return; }
+
+  const tasks = [];
+  document.querySelectorAll('#task-builder .task-builder-row').forEach((row, i) => {
+    const nm  = row.querySelector('[id^="tname-"]');
+    const tm  = row.querySelector('[id^="ttime-"]');
+    if (nm && nm.value.trim()) {
+      tasks.push({id: i+1, name: nm.value.trim(), approxTime: parseInt(tm?.value)||5, status:'not_started'});
+    }
+  });
+
+  const assignedTo = parseInt(document.getElementById('r-user').value);
+  const approxTime = parseInt(document.getElementById('r-time').value) || 30;
+
+  if (S.editingRoutineId) {
+    const r = S.routines.find(r => r.id === S.editingRoutineId);
+    if (r) {
+      r.name = name; r.desc = document.getElementById('r-desc').value;
+      r.emoji = S.selectedEmoji; r.approxTime = approxTime;
+      r.assignedTo = assignedTo; r.tasks = tasks;
+    }
+    toast('Routine updated! ✨');
+  } else {
+    S.routines.push({
+      id: S.nextRoutineId++,
+      name, desc: document.getElementById('r-desc').value,
+      emoji: S.selectedEmoji, approxTime, assignedTo, tasks, expanded: false
+    });
+    toast('Routine created! 🚀');
+  }
+
+  saveState();
+  closeModal('routine-modal');
+  renderRoutines(); renderDashboard();
+}
+
+// ═══════════════════════════════════════
+//  USERS
+// ═══════════════════════════════════════
+function renderUsers() {
+  const grid = document.getElementById('users-grid');
+  grid.innerHTML = S.users.map(u => `
+    <div class="user-card">
+      <div class="user-card-top">
+        <div class="user-avatar-lg" style="background:${u.color.bg};color:${u.color.fg};font-size:26px">
+          ${u.name.slice(0,1)}
+        </div>
+        <div>
+          <div class="user-name">${u.name}</div>
+          <div class="user-desc">${u.desc}</div>
+          <span class="user-role-tag ${u.role==='admin'?'tag-admin':'tag-kid'}">
+            ${u.role==='admin'?'👑 Parent / Admin':'🧒 Child'}
+          </span>
+        </div>
+      </div>
+      <div class="user-card-footer">
+        <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+function openUserModal() {
+  document.getElementById('u-name').value = '';
+  document.getElementById('u-desc').value = '';
+  document.getElementById('u-role').value = 'kid';
+  S.selectedColor = COLORS[0];
+  document.getElementById('u-color-grid').innerHTML = COLORS.map((c, i) =>
+    `<div class="color-opt ${i===0?'selected':''}" style="background:${c.bg};border-color:${c.fg}"
+      onclick="selectColor(${i})" id="col-opt-${i}" title="${c.label}"></div>`
+  ).join('');
+  document.getElementById('user-modal').classList.add('open');
+}
+
+function selectColor(i) {
+  S.selectedColor = COLORS[i];
+  document.querySelectorAll('.color-opt').forEach((el, j) =>
+    el.classList.toggle('selected', j === i)
+  );
+}
+
+function saveUser() {
+  const name = document.getElementById('u-name').value.trim();
+  if (!name) { alert('Please enter a name'); return; }
+  S.users.push({
+    id: S.nextUserId++,
+    name, desc: document.getElementById('u-desc').value,
+    role: document.getElementById('u-role').value,
+    color: S.selectedColor,
+  });
+  saveState();
+  toast('Member added! 👋');
+  closeModal('user-modal');
+  renderUsers();
+}
+
+function deleteUser(id) {
+  if (!confirm('Remove this family member?')) return;
+  S.users = S.users.filter(u => u.id !== id);
+  saveState();
+  toast('Member removed');
+  renderUsers(); renderDashboard();
+}
+
+// ═══════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+if (S.role === 'kid') {
+  document.body.classList.add('kid-mode');
+  document.getElementById('role-btn').textContent = '🧒 Kid View';
+  document.getElementById('role-btn').className = 'role-pill kid';
+}
+renderDashboard();
+</script>
+</body>
+</html>
