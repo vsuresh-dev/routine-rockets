@@ -153,6 +153,12 @@ body.kid-mode .admin-only{display:none!important;}
 /* TOAST */
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--lilac-dark);color:#fff;padding:11px 24px;border-radius:20px;font-size:14px;font-weight:700;transition:transform .3s;z-index:9999;pointer-events:none;white-space:nowrap;}
 #toast.show{transform:translateX(-50%) translateY(0);}
+
+/* REWARDS */
+.reward-bar{display:flex;align-items:center;gap:8px;padding:6px 18px 10px;flex-wrap:wrap;}
+.streak-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800;background:var(--sun);color:var(--sun-dark);}
+.pts-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800;background:var(--lilac);color:var(--lilac-dark);}
+.level-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800;background:var(--sky);color:var(--sky-dark);}
 </style>
 </head>
 <body>
@@ -314,7 +320,9 @@ var DB = {
   expanded: {},
   nextMid: 1,
   nextRid: 1,
-  nextAid: 1
+  nextAid: 1,
+  memberStats: {},
+  lastSaveDate: ''
 };
 
 function dbLoad() {
@@ -326,6 +334,7 @@ function dbLoad() {
 
 function dbSave() {
   try {
+    DB.lastSaveDate = todayStr();
     localStorage.setItem(STORE_KEY, JSON.stringify(DB));
   } catch(e) {
     alert('Could not save — your browser storage may be full.');
@@ -361,6 +370,55 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+
+function getLevelInfo(pts) {
+  if (pts >= 1000) return {label:'Rocket Legend',  icon:'🏆'};
+  if (pts >= 600)  return {label:'Galactic Hero',  icon:'🌌'};
+  if (pts >= 300)  return {label:'Space Explorer', icon:'🔭'};
+  if (pts >= 100)  return {label:'Star Pilot',     icon:'⭐'};
+  return               {label:'Rookie Rocket',  icon:'🛸'};
+}
+
+function getMemberStats(mid) {
+  if (!DB.memberStats[mid]) DB.memberStats[mid] = {points:0, streak:0, lastCompletedDate:''};
+  return DB.memberStats[mid];
+}
+
+function checkDailyReset() {
+  var today = todayStr();
+  if (!DB.lastSaveDate || DB.lastSaveDate === today) return;
+
+  // Evaluate streaks using yesterday's progress before wiping
+  DB.members.forEach(function(m) {
+    var assigns = memberAssignments(m.id);
+    if (!assigns.length) return;
+    var allDone = assigns.every(function(a) {
+      var p = calcProgress(a);
+      return p.total > 0 && p.pct === 100;
+    });
+    var st = getMemberStats(m.id);
+    if (allDone) {
+      st.streak = (st.streak || 0) + 1;
+      st.lastCompletedDate = DB.lastSaveDate;
+    } else {
+      st.streak = 0;
+    }
+  });
+
+  // Reset all task progress for the new day
+  DB.assignments.forEach(function(a) { a.taskProgress = {}; });
+
+  DB.lastSaveDate = today;
+  dbSave();
+  toast('🌅 New day! Progress reset. Keep it up!');
 }
 
 function greeting() {
@@ -810,8 +868,26 @@ function toggleTask(assignId, taskId) {
   if (!a) return;
 
   var cur = a.taskProgress[taskId] || 'not_started';
-  a.taskProgress[taskId] = (cur === 'done') ? 'not_started' : 'done';
-  if (a.taskProgress[taskId] === 'done') toast('Great job! ⭐');
+  var taskDone = (cur !== 'done');
+  var pBefore = calcProgress(a);
+  var wasComplete = (pBefore.pct === 100);
+
+  a.taskProgress[taskId] = taskDone ? 'done' : 'not_started';
+
+  var st = getMemberStats(a.memberId);
+  if (taskDone) {
+    st.points += 10;
+    var pAfter = calcProgress(a);
+    if (pAfter.pct === 100) {
+      st.points += 25;
+      toast('Routine complete! +25 bonus pts 🎉');
+    } else {
+      toast('Great job! +10 pts ⭐');
+    }
+  } else {
+    st.points = Math.max(0, st.points - (wasComplete ? 35 : 10));
+  }
+
   dbSave();
 
   // Re-render the active page
@@ -947,6 +1023,8 @@ function childPanelHTML(member) {
   var overallPct = totalTasks > 0 ? Math.round(totalDone/totalTasks*100) : 0;
 
   // Header
+  var st  = getMemberStats(member.id);
+  var lvl = getLevelInfo(st.points);
   var hdr = '<div class="panel-hdr">' +
     avatarHTML(member, 48) +
     '<div style="flex:1;margin-left:12px">' +
@@ -958,6 +1036,11 @@ function childPanelHTML(member) {
         '<div style="font-family:\'Baloo 2\',cursive;font-size:24px;font-weight:800;color:' + member.color.fg + '">' + overallPct + '%</div>' +
         '<div style="font-size:11px;color:var(--muted)">' + totalDone + ' / ' + totalTasks + ' tasks</div>' +
       '</div>' : '') +
+  '</div>' +
+  '<div class="reward-bar">' +
+    '<span class="pts-pill">✨ ' + st.points + ' pts</span>' +
+    '<span class="streak-pill">🔥 ' + st.streak + (st.streak === 1 ? ' day' : ' days') + '</span>' +
+    '<span class="level-pill">' + lvl.icon + ' ' + lvl.label + '</span>' +
   '</div>';
 
   // Routines
@@ -1126,6 +1209,15 @@ function memberCardHTML(m) {
           '</span>' +
         '</div>' +
       '</div>' +
+      (function() {
+        var st = getMemberStats(m.id);
+        var lvl = getLevelInfo(st.points);
+        return '<div class="reward-bar" style="padding:10px 0 4px">' +
+          '<span class="pts-pill">✨ ' + st.points + ' pts</span>' +
+          '<span class="streak-pill">🔥 ' + st.streak + (st.streak===1?' day':' days') + '</span>' +
+          '<span class="level-pill">' + lvl.icon + ' ' + lvl.label + '</span>' +
+        '</div>';
+      })() +
       (routineNames.length ?
         '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px">' +
           routineNames.map(function(n) {
@@ -1146,6 +1238,7 @@ function memberCardHTML(m) {
 //  BOOT
 // ═══════════════════════════════════════════
 dbLoad();
+checkDailyReset();
 applyRole();
 renderDashboard();
 </script>
