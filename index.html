@@ -88,8 +88,8 @@ body.kid-mode .admin-only{display:none!important;}
 /* TASK ROWS */
 .tasks-wrap{overflow:hidden;transition:max-height .35s ease;background:var(--page);}
 .tasks-inner{padding:10px 16px 14px;display:flex;flex-direction:column;gap:7px;}
-.task-row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:10px 12px;border:1.5px solid var(--border);cursor:pointer;transition:all .18s;}
-.task-row:hover{border-color:var(--mint-mid);}
+.task-row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px 10px 8px;border:1.5px solid var(--border);cursor:pointer;transition:all .18s;}
+.task-row:hover{border-color:var(--mint-mid);transform:scale(1.01);}
 .task-row.done{background:var(--mint);border-color:var(--mint-mid);}
 .t-check{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all .2s;}
 .t-check.checked{background:var(--mint-mid);border-color:var(--mint-dark);color:#fff;}
@@ -97,12 +97,27 @@ body.kid-mode .admin-only{display:none!important;}
 .t-name{font-size:13px;font-weight:700;color:var(--text);}
 .t-name.strike{text-decoration:line-through;color:var(--mint-dark);}
 .t-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.t-pic{width:58px;height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:center;user-select:none;}
+.t-pic-svg{width:100%;height:100%;fill:none;stroke:#1a1a1a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;}
+.t-pic-img{width:100%;height:100%;object-fit:cover;border-radius:12px;}
+.t-pic-emoji{font-size:44px;line-height:1;}
+.t-star{width:20px;flex-shrink:0;font-size:16px;text-align:center;}
+.pic-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.pic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin-bottom:10px;}
+.pic-opt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:8px 4px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:700 11px 'Nunito',sans-serif;cursor:pointer;}
+.pic-opt:hover{border-color:var(--lilac-mid);}
+.pic-opt .t-pic-svg{width:38px;height:38px;}
+.pic-auto{font-size:28px;line-height:38px;}
+@keyframes confetti-fall{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}100%{opacity:0;transform:translate(var(--dx,0px),120px) rotate(540deg) scale(0.4)}}
+@keyframes pts-float{0%{opacity:1;transform:translateY(0) scale(1)}60%{opacity:1;transform:translateY(-50px) scale(1.15)}100%{opacity:0;transform:translateY(-90px) scale(0.9)}}
+.confetti-piece{position:fixed;width:9px;height:9px;pointer-events:none;z-index:9999;animation:confetti-fall 0.85s ease-out forwards;}
+.pts-float-label{position:fixed;font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;color:var(--lilac-dark);text-shadow:0 1px 6px rgba(0,0,0,.15);pointer-events:none;z-index:9999;white-space:nowrap;animation:pts-float 1.1s ease-out forwards;}
 
 /* DASHBOARD */
 .dash-greeting{font-family:'Baloo 2',cursive;font-size:26px;font-weight:800;margin-bottom:4px;}
 .dash-sub{font-size:14px;color:var(--muted);margin-bottom:22px;}
 .dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-@media(max-width:680px){.dash-cols{grid-template-columns:1fr;}}
+@media(max-width:680px){.dash-cols{grid-template-columns:1fr!important;}}
 .child-panel{background:var(--card);border-radius:20px;border:2px solid var(--border);overflow:hidden;box-shadow:var(--shadow);}
 .panel-hdr{display:flex;align-items:center;gap:12px;padding:18px;border-bottom:1px solid var(--border);}
 .panel-name{font-family:'Baloo 2',cursive;font-size:17px;font-weight:800;}
@@ -146,7 +161,7 @@ body.kid-mode .admin-only{display:none!important;}
 .cswatch.sel{border-color:var(--text);transform:scale(1.18);box-shadow:0 0 0 2px #fff;}
 .section-divider{font-size:13px;font-weight:800;color:var(--text);margin:18px 0 12px;padding-top:16px;border-top:1px solid var(--border);}
 .task-builder{display:flex;flex-direction:column;gap:10px;}
-.tbrow{background:var(--page);border-radius:12px;padding:12px 12px 12px 14px;border:1px solid var(--border);position:relative;}
+.tbrow{background:var(--page);border-radius:12px;padding:36px 12px 12px 14px;border:1px solid var(--border);position:relative;}
 .tbrow-remove{position:absolute;top:8px;right:8px;background:#fcebeb;color:#a32d2d;border:1px solid #e24b4a;border-radius:8px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer;}
 .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
 
@@ -658,6 +673,103 @@ function deleteMember(id) {
 }
 
 // ═══════════════════════════════════════════
+//  TASK PICTURES (marker-style drawings)
+// ═══════════════════════════════════════════
+var PICS = {
+  teeth:    {label:'Teeth',     re:/teeth|tooth|floss/i, svg:'<path d="M6 45 L42 23" stroke-width="9"/><path d="M6 45 L42 23" stroke="#ff7eb6" stroke-width="3.5"/><path d="M43 17 L40 11 M49 13 L46 7 M55 9 L53 4" stroke="#35b7e8"/><path fill="#ff7eb6" d="M42 23 L55 15 L59 22 L46 30 Z"/><g fill="#bdeeff" stroke-width="2.5"><circle cx="15" cy="55" r="4"/><circle cx="28" cy="52" r="5"/><circle cx="39" cy="45" r="3"/></g>'},
+  glasses:  {label:'Glasses',   re:/\bglasses\b|spectacles|\bspecs\b/i, svg:'<circle fill="#a9e6ff" cx="19" cy="38" r="11"/><circle fill="#a9e6ff" cx="46" cy="38" r="11"/><path d="M14 37 L19 32 M41 37 L46 32" stroke="#fff" stroke-width="3"/><path d="M30 36 Q32.500 32 35 36"/><path d="M9 32 L5 18 M56 32 L60 18" stroke="#f0507e"/>'},
+  hair:     {label:'Hair',      re:/hair|comb\b|braid|pony ?tail/i, svg:'<path fill="#a8622f" d="M17 30 Q4 30 7 50 Q14 48 16 40 M47 30 Q60 30 57 50 Q50 48 48 40"/><circle fill="#ffd9b8" cx="32" cy="34" r="15"/><path fill="#a8622f" d="M17 33 Q17 19 32 19 Q47 19 47 33 Q42 24 32 25 Q22 24 17 33 Z"/><path d="M27 36 h.1 M37 36 h.1 M27 42 Q32 46 37 42"/><g fill="#ff5f9e" stroke-width="2.5"><circle cx="15" cy="30" r="3.5"/><circle cx="49" cy="30" r="3.5"/></g>'},
+  hands:    {label:'Wash hands',re:/hands?\b|soap/i, svg:'<path fill="#ffd9b8" d="M18 58 V40 L11 31 Q9 26 14 27 L21 33 V14 Q24 9 27 14 V28 V10 Q30 5 33 10 V28 V13 Q36 8 39 13 V30 V19 Q42 14 45 19 V42 Q45 52 40 58"/><path fill="#4fc8f5" stroke-width="3" d="M54 8 Q46 19 54 21 Q62 19 54 8 Z"/><g fill="#bdeeff" stroke-width="2.5"><circle cx="54" cy="36" r="5"/><circle cx="8" cy="48" r="4"/></g>'},
+  bath:     {label:'Bath',      re:/bath|shower|\bwash|face\b/i, svg:'<path d="M16 54 L13 60 M48 54 L51 60"/><path d="M12 34 V14 Q13 7 20 9 L23 13"/><g fill="#bdeeff"><circle cx="36" cy="25" r="4"/><circle cx="47" cy="19" r="5"/></g><path fill="#ff9ecb" d="M5 34 H59 Q58 54 46 54 H18 Q6 54 5 34 Z"/>'},
+  cream:    {label:'Cream',     re:/moistur|lotion|cream\b|sunscreen/i, svg:'<path fill="#fff" d="M26 28 V20 H38 V28"/><path d="M32 20 V12 M18 12 H36 Q41 12 41 16"/><path fill="#b9a5ff" d="M18 28 H46 V54 Q46 59 41 59 H23 Q18 59 18 54 Z"/><path fill="#fff" stroke-width="3" d="M32 35 Q23 47 32 50 Q41 47 32 35 Z"/>'},
+  socks:    {label:'Socks',     re:/\bsocks?\b|stocking|tights/i, svg:'<path fill="#ff7a7a" d="M28 7 H50 V34 Q50 42 43 46 L26 57 Q15 61 10 52 Q7 44 16 40 L28 33 Z"/><path fill="#ffd84d" d="M28 7 H50 V17 H28 Z"/><path fill="#ffd84d" d="M17 40 Q26 45 25 57 Q15 61 10 52 Q7 44 17 40 Z"/>'},
+  shoes:    {label:'Shoes',     re:/\bshoes?\b|boots?\b|sneaker|sandal/i, svg:'<path fill="#43c98b" d="M7 22 Q14 28 24 20 L38 34 Q55 36 58 46 V52 H7 Z"/><path fill="#fff" d="M7 44 H57 L58 52 H7 Z"/><path d="M27 32 L33 26 M34 38 L39 32" stroke="#ffd84d"/>'},
+  jacket:   {label:'Jacket',    re:/jacket|\bcoat\b|sweater|hoodie/i, svg:'<path fill="#ffab3d" d="M22 13 L8 24 L4 48 L14 50 L18 36 V58 H46 V36 L50 50 L60 48 L56 24 L42 13"/><path fill="#ff6b5e" d="M22 13 Q32 25 42 13 Q32 4 22 13 Z"/><path d="M32 20 V58"/><path d="M24 44 V49 M40 44 V49"/>'},
+  hat:      {label:'Hat',       re:/\bhat\b|\bcap\b|beanie|toque|mitten|gloves?\b/i, svg:'<circle fill="#fff" cx="32" cy="10" r="5"/><path fill="#ff6b5e" d="M12 42 Q12 16 32 16 Q52 16 52 42"/><rect fill="#ffd84d" x="7" y="42" width="50" height="13" rx="5"/><path stroke-width="3" d="M20 43 V54 M32 43 V54 M44 43 V54"/>'},
+  clothes:  {label:'Clothes',   re:/dress|cloth|shirt|uniform|pants|pajama|pyjama|change/i, svg:'<path fill="#4fd1c0" d="M22 9 L6 20 L12 33 L19 29 V57 H45 V29 L52 33 L58 20 L42 9 Q32 20 22 9 Z"/><path fill="#ffd84d" stroke-width="2.500" d="M32 29 l2.800 6 6.200 .7 -4.700 4.300 1.300 6.200 -5.600 -3.200 -5.600 3.200 1.300 -6.200 -4.700 -4.300 6.200 -.7 Z"/>'},
+  bag:      {label:'Bag',       re:/\bbag|backpack|book ?bag|school ?bag/i, svg:'<path fill="#ffd84d" d="M14 34 H7 V52 H14 M50 34 H57 V52 H50"/><path d="M25 14 Q25 4 32 4 Q39 4 39 14"/><path fill="#ff6fae" d="M14 28 Q14 14 32 14 Q50 14 50 28 V58 H14 Z"/><rect fill="#ffd84d" x="21" y="38" width="22" height="13" rx="3"/><path d="M24 26 H40"/>'},
+  lunch:    {label:'Lunch box', re:/lunch|snack/i, svg:'<path d="M22 22 V13 H42 V22"/><rect fill="#7ed957" x="6" y="22" width="52" height="34" rx="7"/><path d="M6 36 H58"/><path fill="#ffd84d" d="M28 36 V42 H36 V36 Z"/>'},
+  food:     {label:'Food',      re:/breakfast|\beat|dinner|supper|\bfood|meal|cereal/i, svg:'<path d="M40 31 L55 8" stroke-width="5"/><g fill="#ff5b5b"><circle cx="18" cy="27" r="5"/><circle cx="30" cy="25" r="5"/></g><path fill="#ffb648" d="M7 32 H57 Q56 55 32 55 Q8 55 7 32 Z"/><path d="M22 59 H42"/>'},
+  water:    {label:'Water',     re:/water|drink|milk|juice/i, svg:'<path fill="#fff" d="M14 9 H50 L45 58 H19 Z"/><path fill="#63cdf7" d="M16 27 Q24 21 32 27 Q40 33 48 27 L45 58 H19 Z"/>'},
+  toilet:   {label:'Toilet',    re:/toilet|potty|\bpee\b|bathroom|washroom/i, svg:'<path fill="#d9f3ff" d="M12 6 H28 V32 H12 Z"/><path fill="#fff" d="M12 32 H56 Q56 46 40 48 V59 H18 V46 Q12 42 12 32 Z"/><path fill="#8fd8f7" d="M12 32 H56 V38 H12 Z" stroke-width="3.5"/><path d="M19 14 H22"/>'},
+  bed:      {label:'Bed',       re:/\bbed|sleep|\bnap\b|wake/i, svg:'<path fill="#9b8cff" d="M59 46 V36 Q59 30 52 30 H25 V46 Z"/><rect fill="#fff3b0" x="9" y="30" width="16" height="12" rx="4"/><path d="M5 12 V56 M5 46 H59 V56" stroke="#a8622f"/><path d="M40 8 H50 L40 19 H50" stroke="#ff9f1c"/>'},
+  book:     {label:'Book',      re:/\bread|\bbooks?\b|homework|study|spelling|library/i, svg:'<path fill="#fff6d6" d="M32 16 Q20 7 5 12 V50 Q20 45 32 54 Z"/><path fill="#ffc7de" d="M32 16 V54 Q44 45 59 50 V12 Q44 7 32 16 Z"/><path stroke-width="3" d="M12 23 Q19 21 25 25 M12 34 Q19 32 25 36 M52 23 Q45 21 39 25 M52 34 Q45 32 39 36"/>'},
+  toys:     {label:'Tidy up',   re:/toys?\b|tidy|clean|pick up|\bplay/i, svg:'<path fill="#7ed957" d="M12 36 V20 H26 V36 Z"/><circle fill="#ff6b5e" cx="42" cy="23" r="11"/><path d="M32 20 Q42 27 53 21" stroke="#fff"/><path fill="#ffc64d" d="M7 34 H57 L52 58 H12 Z"/><path d="M22 46 H42"/>'},
+  art:      {label:'Art',       re:/\barts?\b|draw|paint|craft|colou?r/i, svg:'<path fill="#f3c98b" d="M32 8 Q58 8 58 31 Q58 42 45 40 Q36 39 39 47 Q41 57 31 57 Q6 55 6 32 Q6 9 32 8 Z"/><g stroke-width="2"><circle fill="#ff4d4d" cx="19" cy="26" r="5"/><circle fill="#ffd91a" cx="32" cy="18" r="5"/><circle fill="#3ccf6e" cx="45" cy="25" r="5"/><circle fill="#a05cff" cx="19" cy="41" r="5"/></g>'},
+  music:    {label:'Music',     re:/music|piano|guitar|violin|sing\b|dance|ballet/i, svg:'<path d="M22 48 V13 L52 7 V42"/><path fill="#ffd84d" d="M22 13 L52 7 V17 L22 23 Z"/><ellipse fill="#ff6fae" cx="15" cy="49" rx="7.500" ry="6"/><ellipse fill="#4fd1c0" cx="45" cy="43" rx="7.500" ry="6"/>'},
+  swim:     {label:'Swimming',  re:/swim|pool|goggle/i, svg:'<path fill="#ff7a7a" d="M8 38 L24 20 L38 38 Z"/><circle fill="#ffd9b8" cx="46" cy="22" r="7"/><path fill="#7fdcff" stroke="none" d="M4 44 Q11 37 18 44 T32 44 T46 44 T60 44 V56 Q53 63 46 56 T32 56 T18 56 T4 56 Z"/><path d="M4 44 Q11 37 18 44 T32 44 T46 44 T60 44"/><path d="M4 56 Q11 49 18 56 T32 56 T46 56 T60 56"/>'},
+  star:     {label:'Star',      re:null, svg:'<path fill="#ffd43b" d="M32 6 L40 24 L59 26 L45 39 L49 58 L32 48 L15 58 L19 39 L5 26 L24 24 Z"/>'}
+};
+
+function matchPic(name) {
+  // "lunch bag" and "book bag" need the more specific picture first
+  if (/lunch/i.test(name)) return 'lunch';
+  if (/\bbag|backpack/i.test(name)) return 'bag';
+  for (var k in PICS) { if (PICS[k].re && PICS[k].re.test(name)) return k; }
+  return /brush/i.test(name) ? 'teeth' : 'star';
+}
+
+function picSVG(key) {
+  return '<svg class="t-pic-svg" viewBox="0 0 64 64" aria-hidden="true">' + (PICS[key] || PICS.star).svg + '</svg>';
+}
+
+// Order: your own drawing, a picture you chose, an emoji, then a match on the task name
+function taskPicHTML(t) {
+  if (t.picData) return '<img class="t-pic-img" src="' + t.picData + '" alt=""/>';
+  if (t.pic && PICS[t.pic]) return picSVG(t.pic);
+  if (t.emoji) return '<span class="t-pic-emoji">' + t.emoji + '</span>';
+  return picSVG(matchPic(t.name || ''));
+}
+
+function updatePicPreview(i) {
+  g('tprev-' + i).innerHTML = taskPicHTML({
+    name: g('tname-' + i).value, emoji: g('temoji-' + i).value.trim(),
+    pic: g('tpic-' + i).value, picData: g('tpdata-' + i).value
+  });
+}
+
+function togglePicGrid(i) {
+  var grid = g('tgrid-' + i);
+  if (grid.style.display !== 'none') { grid.style.display = 'none'; return; }
+  var html = '<button type="button" class="pic-opt" onclick="choosePic(' + i + ',\'\')"><span class="pic-auto">✨</span>Automatic</button>';
+  for (var k in PICS) {
+    html += '<button type="button" class="pic-opt" onclick="choosePic(' + i + ',\'' + k + '\')">' + picSVG(k) + PICS[k].label + '</button>';
+  }
+  grid.innerHTML = html;
+  grid.style.display = 'grid';
+}
+
+function choosePic(i, key) {
+  g('tpic-' + i).value = key;
+  g('tpdata-' + i).value = '';
+  g('tgrid-' + i).style.display = 'none';
+  updatePicPreview(i);
+}
+
+// Shrinks the photo so it doesn't fill up browser storage
+function onTaskPhoto(input, i) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function() {
+    var side = Math.min(img.width, img.height), c = document.createElement('canvas');
+    c.width = c.height = 200;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 200, 200);
+    ctx.drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 200, 200);
+    URL.revokeObjectURL(url);
+    if (!g('tpdata-' + i)) return;
+    g('tpdata-' + i).value = c.toDataURL('image/jpeg', 0.85);
+    updatePicPreview(i);
+  };
+  img.onerror = function() { URL.revokeObjectURL(url); alert('That picture could not be opened. Please try a JPG or PNG.'); };
+  img.src = url;
+  input.value = '';
+}
+
+// ═══════════════════════════════════════════
 //  ROUTINE CRUD
 // ═══════════════════════════════════════════
 function openRoutineModal(editId) {
@@ -689,7 +801,7 @@ function openRoutineModal(editId) {
         g('r-photo-prev').style.display = 'block';
       }
       if (r.tasks && r.tasks.length) {
-        initTasks = r.tasks.map(function(t) { return {name:t.name||'', desc:t.desc||''}; });
+        initTasks = r.tasks.map(function(t) { return {name:t.name||'', desc:t.desc||'', emoji:t.emoji||'', pic:t.pic||'', picData:t.picData||''}; });
       }
     }
   }
@@ -697,7 +809,7 @@ function openRoutineModal(editId) {
   _taskCount = initTasks.length;
   var rows = '';
   for (var i = 0; i < initTasks.length; i++) {
-    rows += makeTaskRowHTML(i, initTasks[i].name, initTasks[i].desc);
+    rows += makeTaskRowHTML(i, initTasks[i]);
   }
   g('task-builder').innerHTML = rows;
 
@@ -705,13 +817,29 @@ function openRoutineModal(editId) {
   g('r-name').focus();
 }
 
-function makeTaskRowHTML(i, name, desc) {
+function makeTaskRowHTML(i, t) {
+  var name = t.name, desc = t.desc, emoji = t.emoji;
   return '<div class="tbrow" id="tbrow-' + i + '">' +
     '<button class="tbrow-remove" onclick="removeTaskRow(' + i + ')">✕ Remove</button>' +
-    '<div class="fg" style="margin-bottom:8px">' +
-      '<label class="flabel">Task Name *</label>' +
-      '<input class="finput" id="tname-' + i + '" type="text" placeholder="e.g. Brush teeth" value="' + escAttr(name) + '"/>' +
+    '<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px">' +
+      '<div class="fg" style="margin-bottom:0;flex:1">' +
+        '<label class="flabel">Task Name *</label>' +
+        '<input class="finput" id="tname-' + i + '" type="text" placeholder="e.g. Brush teeth" oninput="updatePicPreview(' + i + ')" value="' + escAttr(name) + '"/>' +
+      '</div>' +
+      '<div class="fg" style="margin-bottom:0;width:76px">' +
+        '<label class="flabel">Emoji 🎨</label>' +
+        '<input class="finput" id="temoji-' + i + '" type="text" placeholder="🦷" maxlength="4" oninput="updatePicPreview(' + i + ')" value="' + escAttr(emoji||'') + '" style="font-size:22px;text-align:center;padding:7px 4px;"/>' +
+      '</div>' +
     '</div>' +
+    '<label class="flabel">Picture</label>' +
+    '<div class="pic-row">' +
+      '<div class="t-pic" id="tprev-' + i + '">' + taskPicHTML(t) + '</div>' +
+      '<button type="button" class="btn btn-sky btn-sm" onclick="togglePicGrid(' + i + ')">🖼 Choose picture</button>' +
+      '<label class="btn btn-mint btn-sm">📷 Use my drawing<input type="file" accept="image/*" style="display:none" onchange="onTaskPhoto(this,' + i + ')"/></label>' +
+      '<input type="hidden" id="tpic-' + i + '" value="' + escAttr(t.pic) + '"/>' +
+      '<input type="hidden" id="tpdata-' + i + '" value="' + escAttr(t.picData) + '"/>' +
+    '</div>' +
+    '<div class="pic-grid" id="tgrid-' + i + '" style="display:none"></div>' +
     '<div class="fg" style="margin-bottom:0">' +
       '<label class="flabel">Description (optional)</label>' +
       '<input class="finput" id="tdesc-' + i + '" type="text" placeholder="e.g. Use fluoride toothpaste" value="' + escAttr(desc) + '"/>' +
@@ -723,7 +851,7 @@ function escAttr(s) { return (s||'').replace(/"/g,'&quot;'); }
 
 function addTaskRow() {
   var div = document.createElement('div');
-  div.innerHTML = makeTaskRowHTML(_taskCount, '', '');
+  div.innerHTML = makeTaskRowHTML(_taskCount, {name:'', desc:''});
   g('task-builder').appendChild(div.firstElementChild);
   _taskCount++;
 }
@@ -749,12 +877,16 @@ function saveRoutine() {
     var row = rows[i];
     var ni = row.querySelector('[id^="tname-"]');
     var di = row.querySelector('[id^="tdesc-"]');
+    var ei = row.querySelector('[id^="temoji-"]');
     var tname = ni ? ni.value.trim() : '';
     if (tname) {
       tasks.push({
-        id:   tid++,
-        name: tname,
-        desc: di ? di.value.trim() : ''
+        id:    tid++,
+        name:  tname,
+        desc:  di ? di.value.trim() : '',
+        emoji: ei ? ei.value.trim() : '',
+        pic:     row.querySelector('[id^="tpic-"]').value,
+        picData: row.querySelector('[id^="tpdata-"]').value
       });
     }
   }
@@ -766,10 +898,13 @@ function saveRoutine() {
       r.desc       = val('r-desc');
       r.emoji      = val('r-emoji') || r.emoji || '🚀';
       r.approxTime = parseInt(g('r-time').value) || 0;
+      var names = function(list) { return JSON.stringify((list||[]).map(function(t) { return t.name; })); };
+      var tasksChanged = names(r.tasks) !== names(tasks) ||
+        (r.tasks||[]).some(function(t, k) { return t.id !== tasks[k].id; });
       r.tasks      = tasks;
       if (_routinePhoto) r.photoData = _routinePhoto;
-      // Reset progress for changed tasks
-      DB.assignments.forEach(function(a) {
+      // Reset progress only if the tasks themselves changed, not just their pictures
+      if (tasksChanged) DB.assignments.forEach(function(a) {
         if (a.routineId === _editRid) a.taskProgress = {};
       });
     }
@@ -860,7 +995,37 @@ function removeAssignment(aid) {
 // ═══════════════════════════════════════════
 //  TASK TOGGLE
 // ═══════════════════════════════════════════
-function toggleTask(assignId, taskId) {
+function launchConfetti(x, y, pts) {
+  var colors = ['#7f77dd','#5dcaa5','#f0997b','#ef9f27','#378add','#f06292','#aed581','#ffd54f','#ff8a65','#ba68c8'];
+  for (var i = 0; i < 32; i++) {
+    (function() {
+      var el = document.createElement('div');
+      el.className = 'confetti-piece';
+      var angle = Math.random() * 360;
+      var dist  = 55 + Math.random() * 95;
+      var dx    = Math.cos(angle * Math.PI / 180) * dist;
+      var delay = Math.random() * 0.15;
+      var size  = 7 + Math.random() * 7;
+      el.style.cssText =
+        'background:' + colors[Math.floor(Math.random() * colors.length)] + ';' +
+        'left:' + (x - size/2) + 'px;top:' + (y - size/2) + 'px;' +
+        'width:' + size + 'px;height:' + size + 'px;' +
+        'border-radius:' + (Math.random() > 0.5 ? '50%' : '2px') + ';' +
+        '--dx:' + dx + 'px;' +
+        'animation-delay:' + delay + 's;';
+      document.body.appendChild(el);
+      setTimeout(function() { el.parentNode && el.parentNode.removeChild(el); }, 1100);
+    })();
+  }
+  var label = document.createElement('div');
+  label.className = 'pts-float-label';
+  label.textContent = '+' + pts + ' pts!';
+  label.style.cssText = 'left:' + (x - 40) + 'px;top:' + (y - 16) + 'px;';
+  document.body.appendChild(label);
+  setTimeout(function() { label.parentNode && label.parentNode.removeChild(label); }, 1200);
+}
+
+function toggleTask(assignId, taskId, evt) {
   var a = null;
   for (var i = 0; i < DB.assignments.length; i++) {
     if (DB.assignments[i].id === assignId) { a = DB.assignments[i]; break; }
@@ -881,8 +1046,10 @@ function toggleTask(assignId, taskId) {
     if (pAfter.pct === 100) {
       st.points += 25;
       toast('Routine complete! +25 bonus pts 🎉');
+      if (evt) launchConfetti(evt.clientX, evt.clientY, 35);
     } else {
       toast('Great job! +10 pts ⭐');
+      if (evt) launchConfetti(evt.clientX, evt.clientY, 10);
     }
   } else {
     st.points = Math.max(0, st.points - (wasComplete ? 35 : 10));
@@ -969,13 +1136,14 @@ function taskListHTML(assignment) {
   for (var i = 0; i < r.tasks.length; i++) {
     var t    = r.tasks[i];
     var done = (assignment.taskProgress[t.id] || '') === 'done';
-    html += '<div class="task-row' + (done ? ' done' : '') + '" onclick="toggleTask(' + assignment.id + ',' + t.id + ')">' +
+    html += '<div class="task-row' + (done ? ' done' : '') + '" onclick="toggleTask(' + assignment.id + ',' + t.id + ',event)">' +
       '<div class="t-check' + (done ? ' checked' : '') + '">' + (done ? '✓' : '') + '</div>' +
       '<div class="t-label">' +
         '<div class="t-name' + (done ? ' strike' : '') + '">' + t.name + '</div>' +
         (t.desc ? '<div class="t-desc">' + t.desc + '</div>' : '') +
       '</div>' +
-      (done ? '<span style="font-size:16px">⭐</span>' : '') +
+      '<div class="t-pic">' + taskPicHTML(t) + '</div>' +
+      '<span class="t-star">' + (done ? '⭐' : '') + '</span>' +
     '</div>';
   }
   html += '</div>';
