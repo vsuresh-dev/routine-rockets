@@ -131,7 +131,7 @@ body.kid-mode .admin-only{display:none!important;}
 .sound-row label{flex:1;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;cursor:pointer;}
 @media(max-width:480px){.dash-greeting,.dash-clock{font-size:21px;}}
 .child-panel{container-type:inline-size;}
-@container (max-width:470px){.panel-hdr{flex-wrap:wrap;}.timer{order:1;margin:0 auto;}}
+@container (max-width:470px){.panel-hdr{flex-wrap:wrap;row-gap:6px;}.panel-hdr::after{content:'';order:1;flex-basis:100%;}.timer{order:2;margin:0 auto;}}
 .dash-sub{font-size:14px;color:var(--muted);margin-bottom:22px;}
 .dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
 @media(max-width:680px){.dash-cols{grid-template-columns:1fr!important;}}
@@ -349,7 +349,7 @@ body.kid-mode .admin-only{display:none!important;}
   <div class="modal-box">
     <div class="modal-title">Timer sound</div>
     <div id="sound-list"></div>
-    <p style="font-size:12px;color:var(--muted);margin-top:4px">Plays at 8:30 AM Toronto time, Monday to Friday. Keep this page open, tap it once after opening, and turn the volume up.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:4px">Plays at 8:30 AM Toronto time on school days. Keep this page open, tap it once after opening, and turn the volume up.</p>
     <div class="modal-footer">
       <button class="btn btn-primary" onclick="closeModal('modal-sound')">Done</button>
     </div>
@@ -359,6 +359,29 @@ body.kid-mode .admin-only{display:none!important;}
 <div id="toast"></div>
 
 <script>
+// ═══════════════════════════════════════════
+//  SCHOOL CALENDAR (update this once a year)
+// ═══════════════════════════════════════════
+// Source: Peel District School Board, "Regular School Year Calendar 2026-2027", elementary schools.
+// For a new school year, add its first and last day here and its days off below.
+var SCHOOL_YEARS = [
+  {first:'2026-09-08', last:'2027-06-30'}
+];
+var NO_SCHOOL = [
+  {from:'2026-10-12', name:'Thanksgiving'},
+  {from:'2026-10-26', name:'PA day'},
+  {from:'2026-11-27', name:'PA day'},
+  {from:'2026-12-21', to:'2027-01-01', name:'Winter break'},
+  {from:'2027-01-18', name:'PA day'},
+  {from:'2027-02-12', name:'PA day'},
+  {from:'2027-02-15', name:'Family Day'},
+  {from:'2027-03-15', to:'2027-03-19', name:'March break'},
+  {from:'2027-03-26', name:'Good Friday'},
+  {from:'2027-03-29', name:'Easter Monday'},
+  {from:'2027-05-24', name:'Victoria Day'},
+  {from:'2027-06-14', name:'PA day'}
+];
+
 // ═══════════════════════════════════════════
 //  STORAGE
 // ═══════════════════════════════════════════
@@ -1108,7 +1131,7 @@ function toggleTask(assignId, taskId, evt) {
 //  CLOCK AND SCHOOL COUNTDOWN
 // ═══════════════════════════════════════════
 var LEAVE = {hour:8, min:30, label:'8:30 AM', zone:'America/Toronto'};
-var DONE_SECS = 1800;  // show "Time's up!" for 30 minutes, then count to the next weekday
+var DONE_SECS = 1800;  // show "Time's up!" for 30 minutes, then show what's next
 var SOON_SECS = 600;   // the last 10 minutes stand out
 var LATE_SECS = 120;   // a background tab can notice 8:30 a little late
 var torontoFmt = new Intl.DateTimeFormat('en-US', {timeZone:LEAVE.zone, hourCycle:'h23', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -1119,62 +1142,85 @@ function torontoSecs(ms) {
   return o.hour * 3600 + o.minute * 60 + o.second;
 }
 
-function torontoDay(ms) {
-  return new Date(ms).toLocaleDateString('en-US', {timeZone:LEAVE.zone, weekday:'short'});
+// Calendar dates are 'YYYY-MM-DD' text, so they compare and sort as they are
+function torontoDate(ms) {
+  return new Date(ms).toLocaleDateString('en-CA', {timeZone:LEAVE.zone, year:'numeric', month:'2-digit', day:'2-digit'});
 }
-function isWeekend(ms) { return /^S/.test(torontoDay(ms)); }   // Sat or Sun
+function nextDate(date) {
+  return new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+}
 
-// left: seconds to the next weekday 8:30 AM in Toronto. since: seconds after today's, if today is a weekday.
+// Why there is no school on a date: a name, 'Weekend', or '' for a school day
+function dayOff(date) {
+  if (!SCHOOL_YEARS.some(function(y) { return date >= y.first && date <= y.last; })) return 'Summer break';
+  var off = NO_SCHOOL.filter(function(d) { return date >= d.from && date <= (d.to || d.from); })[0];
+  if (off) return off.name;
+  var day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 ? 'Weekend' : '';
+}
+
+// left: seconds to the next school day's 8:30 AM. since: seconds after today's, on a school day.
+// state: 'soon' just before 8:30, 'done' just after it, 'rest' when the next calendar day has no school or today is off
 function countdown() {
-  var DAY = 86400, now = Math.floor(Date.now() / 1000) * 1000;
-  var goal = LEAVE.hour * 3600 + LEAVE.min * 60, secs = torontoSecs(now);
-  var left = (goal - secs + DAY) % DAY || DAY;
-  while (isWeekend(now + left * 1000)) left += DAY;
-  // Correct the nights when the clocks change
-  left += goal - torontoSecs(now + left * 1000);
-  var since = secs >= goal && !isWeekend(now) ? secs - goal : Infinity;
-  // state: 'done' at 8:30, 'soon' just before it, 'rest' from Friday 9:00 to the end of Sunday
-  var state = since < DONE_SECS ? 'done' : isWeekend(now) || left >= DAY ? 'rest' : left <= SOON_SECS ? 'soon' : '';
-  return {left:left, since:since, state:state};
+  var now = Math.floor(Date.now() / 1000) * 1000, goal = LEAVE.hour * 3600 + LEAVE.min * 60;
+  var today = torontoDate(now), secs = torontoSecs(now), off = dayOff(today);
+  var since = !off && secs >= goal ? secs - goal : Infinity;
+
+  var next = off || since < Infinity ? nextDate(today) : today;
+  var end = SCHOOL_YEARS[SCHOOL_YEARS.length - 1].last;
+  while (next <= end && dayOff(next)) next = nextDate(next);
+  if (next > end) next = '';
+
+  var left = Infinity;
+  if (next) {
+    var at = Date.parse(next) + (goal + 5 * 3600) * 1000;   // 8:30 in winter time
+    at += (goal - torontoSecs(at)) * 1000;                  // corrected for summer time
+    left = (at - now) / 1000;
+  }
+  var ticking = !off && next && (next === today || next === nextDate(today));
+  var state = since < DONE_SECS ? 'done' : !ticking ? 'rest' : left <= SOON_SECS ? 'soon' : '';
+  return {left:left, since:since, state:state, next:next, off:off || (next ? '' : 'Summer break')};
 }
 
-function timerText() {
+// The two lines inside the timer
+function timerLines() {
   var c = countdown();
-  if (c.state === 'done') return "Time's up!";
-  if (c.state === 'rest') return 'Next: Monday';
+  if (c.state === 'done') return ["Time's up!", LEAVE.label];
+  if (c.state === 'rest') {
+    if (!c.next) return [c.off + '!', 'No school'];
+    var day = new Date(c.next).toLocaleDateString('en-US', {timeZone:'UTC', weekday:'short', month:'short', day:'numeric'});
+    if (!c.off || c.off === 'Weekend') return ['Next: ' + day, LEAVE.label];
+    return [c.off, 'Next: ' + day + ', ' + LEAVE.label];
+  }
   var h = Math.floor(c.left / 3600), m = Math.floor(c.left / 60) % 60;
-  return (h ? h + ':' : '') + String(m).padStart(2,'0') + ':' + String(c.left % 60).padStart(2,'0');
-}
-
-function timerLabel() {
-  var st = countdown().state;
-  return (st === 'done' || st === 'rest' ? '' : 'until ') + LEAVE.label;
+  return [(h ? h + ':' : '') + String(m).padStart(2,'0') + ':' + String(c.left % 60).padStart(2,'0'), 'until ' + LEAVE.label];
 }
 
 function timerHTML() {
+  var lines = timerLines();
   return '<div class="timer ' + countdown().state + '">' +
-    '<div style="text-align:center"><div class="timer-time">' + timerText() + '</div><div class="timer-lbl">' + timerLabel() + '</div></div>' +
+    '<div style="text-align:center"><div class="timer-time">' + lines[0] + '</div><div class="timer-lbl">' + lines[1] + '</div></div>' +
     '<button class="timer-btn admin-only" onclick="openSoundModal()" aria-label="Choose timer sound" title="Choose timer sound">' + soundIcon() + '</button>' +
   '</div>';
 }
 
-var _wasLeft = null;
+var _wasSince = null;
 function tick() {
   g('dash-clock').textContent = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
   g('dash-greet').textContent = greeting();
-  var c = countdown(), text = timerText(), label = timerLabel();
+  var c = countdown(), lines = timerLines();
   g('sound-hint').style.display = soundKey() !== 'off' && !audioReady() ? '' : 'none';
   document.querySelectorAll('.timer').forEach(function(el) {
     el.className = 'timer ' + c.state;
-    el.querySelector('.timer-time').textContent = text;
-    el.querySelector('.timer-lbl').textContent = label;
+    el.querySelector('.timer-time').textContent = lines[0];
+    el.querySelector('.timer-lbl').textContent = lines[1];
   });
-  // The countdown jumps back up when it passes 8:30. Skip the sound if the page noticed too late.
-  if (_wasLeft !== null && c.left > _wasLeft && c.since <= LATE_SECS) {
+  // Play once when 8:30 passes. Skip the sound if the page noticed too late.
+  if (_wasSince !== null && _wasSince > c.since && c.since <= LATE_SECS) {
     playSound(soundKey());
     toast("⏰ It's " + LEAVE.label + "! Time to go!");
   }
-  _wasLeft = c.left;
+  _wasSince = c.since;
 }
 
 // ═══════════════════════════════════════════
